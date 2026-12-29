@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaAI — Qwen3 Financial Intelligence Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-sidebar: #0d1320;
+      --bg-surface: #111827;
+      --bg-elevated: #162033;
+      --bg-hover: #1c2840;
+      --border: #1f2b42;
+      --border-strong: #2c3c5c;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 276px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #04111d;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .new-chat-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .side-section-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .watchlist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .watch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .watch-item:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .watch-sym {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .watch-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .watch-tag {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .watch-add {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 0 2px;
+    }
+
+    .watch-add input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      outline: none;
+    }
+
+    .watch-add input:focus { border-color: var(--accent); }
+
+    .watch-add button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .watch-add button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .watch-del {
+      margin-left: 6px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .watch-del:hover { color: var(--red); }
+
+    .retry-btn {
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .retry-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .history-row:hover {
+      background: var(--bg-surface);
+    }
+
+    .history-item {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 8px 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: none;
+      background: transparent;
+      text-align: left;
+    }
+
+    .history-row:hover .history-item {
+      color: var(--text-primary);
+    }
+
+    .history-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .history-del:hover {
+      color: var(--red);
+    }
+
+    .side-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .clear-history-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .clear-history-btn:hover {
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Main Workspace */
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 19, 32, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.live { background: var(--green); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Chat Canvas */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px;
+    }
+
+    .chat-container {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Empty Hero */
+    .hero {
+      padding: 36px 0 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      max-width: 640px;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .prompt-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .prompt-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+
+    .prompt-card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .prompt-card-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .prompt-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Messages */
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .message-user {
+      align-self: flex-end;
+      max-width: 78%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 12px 16px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .message-bot {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .bot-header {
+      padding: 9px 14px;
+      background: rgba(22, 32, 51, 0.7);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bot-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .bot-body {
+      padding: 16px 18px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .bot-body p { margin: 0 0 10px; }
+    .bot-body p:last-child { margin-bottom: 0; }
+    .bot-body ul { margin: 6px 0 10px; padding-left: 20px; }
+    .bot-body li { margin-bottom: 5px; }
+    .bot-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(56, 189, 248, 0.35); }
+    .bot-body a:hover { border-bottom-color: var(--accent); }
+    .bot-body code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: var(--bg-app);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .bot-body pre {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      margin: 10px 0;
+    }
+    .bot-body h3 {
+      margin: 14px 0 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .bot-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .bot-body th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .bot-body td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+    }
+    .bot-body tr:last-child td { border-bottom: none; }
+    .bot-body tr:hover td { background: rgba(28, 40, 64, 0.45); }
+
+    .loading-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 14px 24px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      flex-shrink: 0;
+    }
+
+    .composer {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      line-height: 1.45;
+      resize: none;
+      max-height: 140px;
+      outline: none;
+      padding: 4px 2px;
+    }
+
+    textarea::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #04111d;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      max-width: 840px;
+      margin: 8px auto 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .prompt-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark">Q3</div>
+          <div>ArthaAI</div>
+        </div>
+      </div>
+
+      <button type="button" class="new-chat-btn" onclick="resetChat()">
+        <span>+</span> New Research Session
+      </button>
+
+      <div>
+        <div class="side-section-title">Market Watchlist</div>
+        <div class="watchlist" id="watchlistContainer"></div>
+        <form class="watch-add" onsubmit="addCustomTicker(event)">
+          <input id="newTickerInput" type="text" maxlength="12" placeholder="Add ticker (e.g. HIDCL)" />
+          <button type="submit">+</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="side-section-header">
+          <div class="side-section-title" style="padding:0;margin:0;">Recent Queries</div>
+          <button type="button" class="clear-history-btn" onclick="clearHistory()">Clear</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <strong>Live Grounding Active</strong><br />
+        Queries automatically search the open web, read live pages via curl, and query NEPSE / Wall Street feeds.
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">Financial Research Copilot</div>
+          <div class="pill" id="backendPill">
+            <span class="dot" id="backendDot"></span>
+            <span id="backendText">Connecting...</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="nptClock">NPT --:--</span>
+        </div>
+      </header>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-container" id="chat">
+          <section class="hero" id="heroSection">
+            <h1>Global Markets &amp; NEPSE Intelligence</h1>
+            <p>
+              Ask about live stock prices, NEPSE dividends &amp; MeroShare IPOs, Wall Street valuations,
+              real estate trends, or search the entire internet with cited sources.
+            </p>
+            <div class="prompt-grid" id="promptGrid"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea
+            id="query"
+            rows="1"
+            placeholder="Ask about NEPSE, ShareSansar dividends, Wall Street tickers, or any financial news..."
+            oninput="autoResize(this)"
+            onkeydown="handleKey(event)"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMsg()">Ask</button>
+        </div>
+        <div class="footer-note">
+          <span>Informational &amp; research tool only — not licensed investment advice (SEBON / SEC).</span>
+          <span>Enter to send &middot; Shift+Enter for new line</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const chatScroll = document.getElementById('chatScroll');
+    const input = document.getElementById('query');
+    const sendBtn = document.getElementById('sendBtn');
+    const backendDot = document.getElementById('backendDot');
+    const backendText = document.getElementById('backendText');
+    const historyList = document.getElementById('historyList');
+    const nptClock = document.getElementById('nptClock');
+
+    function updateNptClock() {
+      try {
+        const now = new Date();
+        const npt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kathmandu',
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(now);
+        nptClock.textContent = `Kathmandu ${npt} NPT`;
+      } catch {
+        nptClock.textContent = '';
+      }
+    }
+    updateNptClock();
+    setInterval(updateNptClock, 30000);
+
+    const watchlistContainer = document.getElementById('watchlistContainer');
+    const promptGrid = document.getElementById('promptGrid');
+    const newTickerInput = document.getElementById('newTickerInput');
+    let serverWatchlist = [];
+
+    function renderWatchlist() {
+      const custom = JSON.parse(localStorage.getItem('qwenfin_custom_tickers') || '[]');
+      const merged = [...serverWatchlist, ...custom.map(sym => ({
+        symbol: sym,
+        name: 'Custom Watchlist',
+        market: 'CUSTOM',
+        prompt: `Check live price and latest news for ${sym}`,
+        custom: true
+      }))];
+      watchlistContainer.innerHTML = '';
+      merged.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'watch-item';
+        btn.setAttribute('data-prompt', item.prompt);
+        btn.innerHTML = `
+          <div>
+            <div class="watch-sym">${escapeHtml(item.symbol)}</div>
+            <div class="watch-sub">${escapeHtml(item.name || '')}</div>
+          </div>
+          <div>
+            <span class="watch-tag">${escapeHtml(item.market || 'LIVE')}</span>
+            ${item.custom ? `<span class="watch-del" title="Remove" onclick="removeCustomTicker(event, '${escapeHtml(item.symbol)}')">&times;</span>` : ''}
+          </div>
+        `;
+        watchlistContainer.appendChild(btn);
+      });
+    }
+
+    function addCustomTicker(e) {
+      e.preventDefault();
+      const raw = (newTickerInput.value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9^.\-]{1,12}$/.test(raw)) {
+        newTickerInput.setCustomValidity('Use 1-12 letters, numbers, ^, ., or -');
+        newTickerInput.reportValidity();
+        return;
+      }
+      newTickerInput.setCustomValidity('');
+      const custom = JSON.parse(localStorage.getItem('qwenfin_custom_tickers') || '[]');
+      if (!custom.includes(raw)) {
+        custom.push(raw);
+        localStorage.setItem('qwenfin_custom_tickers', JSON.stringify(custom)); syncState();
+      }
+      newTickerInput.value = '';
+      renderWatchlist();
+    }
+
+    function removeCustomTicker(e, sym) {
+      e.stopPropagation();
+      const custom = JSON.parse(localStorage.getItem('qwenfin_custom_tickers') || '[]').filter(s => s !== sym);
+      localStorage.setItem('qwenfin_custom_tickers', JSON.stringify(custom)); syncState();
+      renderWatchlist();
+    }
+
+    function renderPromptCards(cards) {
+      promptGrid.innerHTML = '';
+      (cards || []).forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'prompt-card';
+        btn.setAttribute('data-prompt', c.prompt);
+        btn.innerHTML = `
+          <div class="prompt-card-tag">${escapeHtml(c.tag)}</div>
+          <div class="prompt-card-title">${escapeHtml(c.title)}</div>
+          <div class="prompt-card-desc">${escapeHtml(c.desc)}</div>
+        `;
+        promptGrid.appendChild(btn);
+      });
+    }
+
+    fetch('/v1/config').then(r => r.json()).then(cfg => {
+      if (cfg.llm_configured) {
+        backendDot.classList.add('live');
+        backendText.textContent = `${cfg.llm_model} • ${cfg.tools_count} tools`;
+      } else {
+        backendText.textContent = `${cfg.llm_model} • ${cfg.tools_count} live tools`;
+      }
+      serverWatchlist = cfg.watchlist || [];
+      renderWatchlist();
+      renderPromptCards(cfg.prompt_cards || []);
+    }).catch(() => {
+      backendText.textContent = 'Backend offline';
+      renderWatchlist();
+    });
+
+    // Anonymous per-browser id; localStorage is only a cache of the remote copy.
+    let clientId = localStorage.getItem('qwenfin_client_id');
+    if (!clientId) {
+      clientId = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+      localStorage.setItem('qwenfin_client_id', clientId);
+    }
+    const readList = key => JSON.parse(localStorage.getItem(key) || '[]');
+    function syncState() {
+      fetch('/v1/state', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json', 'X-Client-Id': clientId},
+        body: JSON.stringify({ history: readList('qwenfin_history'), tickers: readList('qwenfin_custom_tickers') })
+      }).catch(() => {});
+    }
+    fetch('/v1/state', { headers: {'X-Client-Id': clientId} })
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        if (!res) return;
+        if (!res.state) return syncState(); // first visit: upload what this browser has
+        localStorage.setItem('qwenfin_history', JSON.stringify(res.state.history));
+        localStorage.setItem('qwenfin_custom_tickers', JSON.stringify(res.state.tickers));
+        loadHistory();
+        renderWatchlist();
+      }).catch(() => {});
+
+    function loadHistory() {
+      const items = JSON.parse(localStorage.getItem('qwenfin_history') || '[]');
+      historyList.innerHTML = '';
+      items.slice(0, 8).forEach(q => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'history-item';
+        btn.textContent = q;
+        btn.title = q;
+        btn.setAttribute('data-prompt', q);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'history-del';
+        del.title = 'Delete query';
+        del.innerHTML = '&times;';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          deleteHistoryItem(q);
+        };
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        historyList.appendChild(row);
+      });
+    }
+
+    function deleteHistoryItem(q) {
+      fetch('/v1/history?q=' + encodeURIComponent(q), {method: 'DELETE'}).catch(() => {});
+      const items = JSON.parse(localStorage.getItem('qwenfin_history') || '[]').filter(x => x !== q);
+      localStorage.setItem('qwenfin_history', JSON.stringify(items)); syncState();
+      loadHistory();
+    }
+
+    function clearHistory() {
+      fetch('/v1/history', {method: 'DELETE'}).catch(() => {});
+      localStorage.removeItem('qwenfin_history'); syncState();
+      loadHistory();
+    }
+
+    function saveHistory(q) {
+      const items = JSON.parse(localStorage.getItem('qwenfin_history') || '[]').filter(x => x !== q);
+      items.unshift(q);
+      localStorage.setItem('qwenfin_history', JSON.stringify(items.slice(0, 12))); syncState();
+      loadHistory();
+    }
+    loadHistory();
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMsg();
+      }
+    }
+
+    function resetChat() {
+      const hero = document.getElementById('heroSection');
+      chat.innerHTML = '';
+      if (hero) {
+        chat.appendChild(hero);
+        hero.style.display = 'block';
+      } else {
+        location.reload();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function renderFormatted(text) {
+      const lines = text.split('\n');
+      let html = '';
+      let inList = false;
+      let inCode = false;
+      let tableRows = [];
+
+      function flushTable() {
+        if (!tableRows.length) return;
+        const header = tableRows[0];
+        const bodyRows = tableRows.slice(1).filter(r => !r.every(c => /^[-:]+$/.test(c)));
+        html += '<div class="table-wrap"><table><thead><tr>' +
+          header.map(h => `<th>${escapeHtml(h)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          bodyRows.map(r => '<tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>').join('') +
+          '</tbody></table></div>';
+        tableRows = [];
+      }
+
+      for (const rawLine of lines) {
+        if (rawLine.trim().startsWith('```')) {
+          flushTable();
+          if (inList) { html += '</ul>'; inList = false; }
+          html += inCode ? '</pre>' : '<pre>';
+          inCode = !inCode;
+          continue;
+        }
+        if (inCode) {
+          html += escapeHtml(rawLine) + '\n';
+          continue;
+        }
+
+        if (/^\s*\|.*\|\s*$/.test(rawLine)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          const cells = rawLine.trim().slice(1, -1).split('|').map(c => c.trim());
+          tableRows.push(cells);
+          continue;
+        } else {
+          flushTable();
+        }
+
+        if (/^###\s+/.test(rawLine)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3>${escapeHtml(rawLine.replace(/^###\s+/, ''))}</h3>`;
+          continue;
+        }
+
+        let line = escapeHtml(rawLine)
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+        if (/^\s*[-*]\s+/.test(rawLine)) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${line.replace(/^\s*[-*]\s+/, '')}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (line.trim()) html += `<p>${line}</p>`;
+        }
+      }
+      flushTable();
+      if (inList) html += '</ul>';
+      if (inCode) html += '</pre>';
+      return html;
+    }
+
+    function appendUserMessage(text) {
+      const hero = document.getElementById('heroSection');
+      if (hero) hero.style.display = 'none';
+      const el = document.createElement('div');
+      el.className = 'message message-user';
+      el.textContent = text;
+      chat.appendChild(el);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function appendBotCard(data, retryQuery = '') {
+      const card = document.createElement('div');
+      card.className = 'message message-bot';
+
+      const tools = (data.tools_used || []).map(t => `<span class="badge">${escapeHtml(t.tool)}</span>`).join('');
+      const dateBadge = data.as_of_date ? `<span class="badge badge-green">As of ${escapeHtml(data.as_of_date)}</span>` : '';
+
+      const header = document.createElement('div');
+      header.className = 'bot-header';
+      header.innerHTML = `
+        <div class="bot-badges">
+          ${dateBadge}
+          ${tools || '<span class="badge">direct</span>'}
+        </div>
+        <button type="button" class="copy-btn">Copy</button>
+      `;
+
+      const copyBtn = header.querySelector('.copy-btn');
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(data.answer || '');
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+      };
+
+      const body = document.createElement('div');
+      body.className = 'bot-body';
+      body.innerHTML = renderFormatted(data.answer || 'No response.');
+      if (retryQuery) {
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'retry-btn';
+        retryBtn.textContent = 'Retry query';
+        retryBtn.onclick = () => sendQuick(retryQuery);
+        body.appendChild(retryBtn);
+      }
+
+      card.appendChild(header);
+      card.appendChild(body);
+      chat.appendChild(card);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function sendQuick(text) {
+      if (!text) return;
+      input.value = text;
+      autoResize(input);
+      sendMsg();
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-prompt]');
+      if (btn) {
+        sendQuick(btn.getAttribute('data-prompt'));
+      }
+    });
+
+    async function sendMsg() {
+      const q = input.value.trim();
+      if (!q) return;
+      if (q.length > 2000) {
+        appendBotCard({ answer: 'Validation error: Query must be 2000 characters or fewer.', tools_used: [] });
+        return;
+      }
+      input.value = '';
+      autoResize(input);
+      saveHistory(q);
+      appendUserMessage(q);
+      sendBtn.disabled = true;
+
+      const loading = document.createElement('div');
+      loading.className = 'message message-bot';
+      loading.innerHTML = `<div class="bot-body"><div class="loading-dots"><span class="spinner"></span>Searching live markets &amp; open web...</div></div>`;
+      chat.appendChild(loading);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+
+      try {
+        const res = await fetch('/v1/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-Client-Id': clientId},
+          body: JSON.stringify({ query: q })
+        });
+        const data = await res.json();
+        loading.remove();
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg).join('; ')
+            : (data.detail || `HTTP ${res.status} error`);
+          appendBotCard({ answer: `Validation/Server Error: ${msg}`, tools_used: [] }, q);
+        } else {
+          appendBotCard(data);
+        }
+      } catch (err) {
+        loading.remove();
+        appendBotCard({
+          answer: `Cannot reach the API server (${err.message}). Make sure you opened **http://localhost:8000** with \`uvicorn api.main:app --port 8000\` running.`,
+          tools_used: []
+        }, q);
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+  </script>
+<div style="position:fixed;top:10px;right:12px;z-index:50;font:13px system-ui;background:#fff;color:#111;padding:6px 10px;border-radius:8px;box-shadow:0 1px 6px #0004">
+  <span id="who"></span> <button id="authBtn">Sign in</button> <button id="delBtn" hidden>Delete account</button> <a href="/privacy">Privacy</a>
+</div>
+<dialog id="authBox" style="border-radius:12px;font:14px system-ui">
+  <p><b>Sign in to sync your history</b><br>Signed-in questions are saved. <a href="/privacy">Privacy</a></p>
+  <p><input id="em" type="email" placeholder="Email" autocomplete="email"></p>
+  <p><input id="pw" type="password" placeholder="Password (10+ characters)"></p>
+  <p id="authErr" style="color:#c00"></p>
+  <button data-a="login">Sign in</button> <button data-a="register">Create account</button> <button data-a="">Cancel</button>
+</dialog>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const wipe = () => { ['qwenfin_history', 'qwenfin_custom_tickers'].forEach(k => localStorage.removeItem(k)); location.reload(); };
+  let email = null;
+  fetch('/v1/auth/me').then(r => r.json()).then(u => {
+    email = u.email;
+    if (email) { $('who').textContent = email; $('authBtn').textContent = 'Sign out'; $('delBtn').hidden = false; }
+  }).catch(() => {});
+  $('authBtn').onclick = () => email ? fetch('/v1/auth/logout', {method: 'POST'}).then(r => r.ok && wipe()) : $('authBox').showModal();
+  $('delBtn').onclick = () => {
+    if ($('delBtn').textContent !== 'Click again to delete') { $('delBtn').textContent = 'Click again to delete'; return; }
+    fetch('/v1/account', {method: 'DELETE'}).then(r => r.ok && wipe());
+  };
+  $('authBox').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    if (!b.dataset.a) return $('authBox').close();
+    const r = await fetch('/v1/auth/' + b.dataset.a, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: $('em').value.trim(), password: $('pw').value})});
+    if (r.ok) return location.reload();
+    const d = await r.json().catch(() => ({}));
+    $('authErr').textContent = typeof d.detail === 'string' ? d.detail : 'Use a valid email and a 10+ character password.';
+  });
+})();
+</script>
+</body>
+</html>

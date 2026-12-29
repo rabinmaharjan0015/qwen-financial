@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nepal property search</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui;max-width:700px;margin:30px auto;padding:0 16px}input{width:70%;padding:8px}button{padding:8px 16px}article{border-bottom:1px solid #8886;padding:10px 0}small{opacity:.7}</style>
+<h1>Nepal property search</h1>
+<form id="f"><input id="q" maxlength="200" placeholder="house under 3 crore in Lalitpur"> <button>Search</button></form>
+<p id="s"></p><div id="r"></div>
+<p><small>Collected from other websites. Prices and availability may be wrong or old; confirm with the seller.</small></p>
+<script>
+const $ = id => document.getElementById(id);
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('s').textContent = 'Searching…'; $('r').replaceChildren();
+  try {
+    const res = await fetch('/v1/properties?q=' + encodeURIComponent($('q').value));
+    const d = await res.json();
+    if (!res.ok || d.error) return $('s').textContent = d.error || d.detail || 'Search failed.';
+    const used = Object.entries(d.filters).filter(x => x[1]).map(x => x.join(': ')).join(', ');
+    $('s').textContent = d.results.length + ' found. ' + used;
+    for (const p of d.results) {
+      const card = document.createElement('article'), a = document.createElement('a'), info = document.createElement('div');
+      a.textContent = p.title; if (/^https?:/.test(p.url)) a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+      info.textContent = [p.location, p.price_text || 'price not stated', p.area_text].filter(Boolean).join(' · ');
+      card.append(a, info); $('r').append(card);
+    }
+  } catch { $('s').textContent = 'Search failed.'; }
+};
+</script>

@@ -1,0 +1,5 @@
+use_default_settings: true
+server:
+  limiter: false   # safe only because the port is bound to 127.0.0.1
+search:
+  formats: [html, json]
