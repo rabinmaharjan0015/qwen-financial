@@ -1,0 +1,8 @@
+.git
+__pycache__
+*.pyc
+.ipynb_checkpoints
+data/financial_training_3k.jsonl
+outputs/
+qwen3_financial_lora/
+.env
